@@ -1,3 +1,23 @@
-fn main() {
-  println!("Hello, world!");
+use anyhow::Result;
+
+use antigrafo::*;
+
+fn main() -> Result<()> {
+  logger::init()?;
+
+  let args = args::parse();
+  let files = fs::collect(args.paths);
+  let exact_dupes = engine::find_exact(files);
+
+  for files in exact_dupes {
+    log::info!("The following files were identified as exact duplicates:");
+
+    for file in files {
+      log::info!("  - {}", file.display());
+    }
+
+    log::info!("");
+  }
+
+  return Ok(());
 }
