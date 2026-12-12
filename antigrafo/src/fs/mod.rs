@@ -1,5 +1,5 @@
-use std::collections::{HashMap, hash_map::Entry::Vacant};
-use std::collections::hash_map::Entry::Occupied;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::path::PathBuf;
 
 use anyhow::Error;
@@ -39,10 +39,10 @@ pub fn collect(paths: Vec<PathBuf>) -> Vec<DirEntry> {
     )
     .fold(HashMap::<FileId, DirEntry>::new(), |mut map, (id, entry)| {
       match map.entry(id) {
-        Occupied(map_entry) => {
+        Entry::Occupied(map_entry) => {
           log::debug!("Dropping '{}' since it's a duplicate of '{}'", entry.path().display(), map_entry.get().path().display());
         },
-        Vacant(map_entry) => {
+        Entry::Vacant(map_entry) => {
           map_entry.insert(entry);
         },
       }
