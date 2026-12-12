@@ -64,7 +64,7 @@ fn find_by_size(files: Vec<DirEntry>) -> HashMap<u64, Vec<PathBuf>> {
 fn find_by_size_and_partial_hash(files: HashMap<u64, Vec<PathBuf>>) -> HashMap<(u64, Hash), Vec<PathBuf>> {
   log::trace!("Running stage 1 against {} pairs", files.len());
 
-  let mut map: HashMap<(u64, Hash), Vec<PathBuf>> = files
+  let mut map = files
     .into_iter()
     .flat_map(|(size, files)|
       files.into_iter()
@@ -78,7 +78,7 @@ fn find_by_size_and_partial_hash(files: HashMap<u64, Vec<PathBuf>>) -> HashMap<(
     )
     .fold(HashMap::new(), |mut map, (size_hash, file)| {
       map.entry(size_hash)
-        .or_default()
+        .or_insert(Vec::new())
         .push(file);
 
       return map;
@@ -99,7 +99,7 @@ fn find_by_size_and_partial_hash(files: HashMap<u64, Vec<PathBuf>>) -> HashMap<(
 fn find_by_size_and_hash(files: HashMap<(u64, Hash), Vec<PathBuf>>) -> HashMap<(u64, Hash), Vec<PathBuf>> {
   log::trace!("Running stage 2 against {} pairs", files.len());
 
-  let mut map: HashMap<(u64, Hash), Vec<PathBuf>> = files
+  let mut map = files
     .into_iter()
     .flat_map(|((size, _), files)|
       files.into_iter()
@@ -113,7 +113,7 @@ fn find_by_size_and_hash(files: HashMap<(u64, Hash), Vec<PathBuf>>) -> HashMap<(
     )
     .fold(HashMap::new(), |mut map, (size_hash, file)| {
       map.entry(size_hash)
-        .or_default()
+        .or_insert(Vec::new())
         .push(file);
 
       return map;
