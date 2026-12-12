@@ -88,8 +88,22 @@ mod tests {
   }
 
   #[test]
-  fn test_log_format() {
+  fn test_log_prints_when_enabled() {
     for level in Level::iter() {
+      let mut writer = Vec::new();
+
+      log_helper(&LOGGER, &build_record(level, format_args!("Hello")), &mut writer);
+      assert_eq!(str::from_utf8(&writer).unwrap(), if LOGGER.enabled(&build_metadata(level)) {
+        format!("[{}/{}]: Hello\n", NAME, level)
+      } else {
+        "".to_string()
+      });
+    }
+  }
+
+  #[test]
+  fn test_log_format() {
+    for level in Level::iter().filter(|level| *level <= LEVEL) {
       let mut writer = Vec::new();
 
       log_helper(&LOGGER, &build_record(level, format_args!("Hello")), &mut writer);
@@ -99,7 +113,7 @@ mod tests {
 
   #[test]
   fn test_log_empty_string() {
-    for level in Level::iter() {
+    for level in Level::iter().filter(|level| *level <= LEVEL) {
       let mut writer = Vec::new();
 
       log_helper(&LOGGER, &build_record(level, format_args!("")), &mut writer);
@@ -109,7 +123,7 @@ mod tests {
 
   #[test]
   fn test_log_multiline_gets_prefix() {
-    for level in Level::iter() {
+    for level in Level::iter().filter(|level| *level <= LEVEL) {
       let mut writer = Vec::new();
 
       log_helper(&LOGGER, &build_record(level, format_args!("Hello\nHi")), &mut writer);
@@ -119,7 +133,7 @@ mod tests {
 
   #[test]
   fn test_log_empty_multiline_no_prefix() {
-    for level in Level::iter() {
+    for level in Level::iter().filter(|level| *level <= LEVEL) {
       let mut writer = Vec::new();
 
       log_helper(&LOGGER, &build_record(level, format_args!("Hello\n\n\nHi")), &mut writer);
@@ -129,7 +143,7 @@ mod tests {
 
   #[test]
   fn test_log_multiple_newlines_end_are_trimmed() {
-    for level in Level::iter() {
+    for level in Level::iter().filter(|level| *level <= LEVEL) {
       let mut writer = Vec::new();
 
       log_helper(&LOGGER, &build_record(level, format_args!("Hello\nHi\n\n\n\n\n\n\n")), &mut writer);
