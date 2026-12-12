@@ -1,6 +1,9 @@
+use std::collections::{HashMap, hash_map::Entry::Vacant};
+use std::collections::hash_map::Entry::Occupied;
 use std::path::PathBuf;
 
 use anyhow::Error;
+use file_id::FileId;
 use walkdir::{self, DirEntry, WalkDir};
 
 fn traverse(path: PathBuf) -> impl Iterator<Item = DirEntry> {
@@ -27,6 +30,25 @@ pub fn collect(paths: Vec<PathBuf>) -> Vec<DirEntry> {
 
   return paths
     .into_iter()
-    .flat_map(|path| traverse(path))
+    .flat_map(traverse)
+    .filter_map(|entry|
+      file_id::get_file_id(entry.path())
+        .map(|id| (id, entry))
+        .inspect_err(|err| log::error!("{:#}", err))
+        .ok()
+    )
+    .fold(HashMap::<FileId, DirEntry>::new(), |mut map, (id, entry)| {
+      match map.entry(id) {
+        Occupied(map_entry) => {
+          log::debug!("Dropping '{}' since it's a duplicate of '{}'", entry.path().display(), map_entry.get().path().display());
+        },
+        Vacant(map_entry) => {
+          map_entry.insert(entry);
+        },
+      }
+
+      return map;
+    })
+    .into_values()
     .collect();
 }
