@@ -4,8 +4,8 @@
 }:
 let
   manifest = (lib.importTOML ../../../antigrafo/Cargo.toml).package;
-in rustPlatform.buildRustPackage (finalAttrs: {
-  pname = manifest.version;
+in rustPlatform.buildRustPackage {
+  pname = manifest.name;
   inherit (manifest) version;
 
   src = with lib.fileset; toSource {
@@ -29,4 +29,4 @@ in rustPlatform.buildRustPackage (finalAttrs: {
 
     mainProgram = "antigrafo";
   };
-})
+}
