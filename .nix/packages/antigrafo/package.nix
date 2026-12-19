@@ -3,21 +3,22 @@
   rustPlatform,
 }:
 let
-  manifest = (lib.importTOML ../../../antigrafo/Cargo.toml).package;
+  srcRoot = ../../../antigrafo;
+  manifest = (lib.importTOML (srcRoot + /Cargo.toml)).package;
 in rustPlatform.buildRustPackage {
   pname = manifest.name;
   inherit (manifest) version;
 
   src = with lib.fileset; toSource {
-    root = ../../../antigrafo;
+    root = srcRoot;
     fileset = unions [
-      ../../../antigrafo/src
-      ../../../antigrafo/Cargo.lock
-      ../../../antigrafo/Cargo.toml
+      (srcRoot + /src)
+      (srcRoot + /Cargo.lock)
+      (srcRoot + /Cargo.toml)
     ];
   };
 
-  cargoLock.lockFile = ../../../antigrafo/Cargo.lock;
+  cargoLock.lockFile = srcRoot + /Cargo.lock;
 
   meta = with lib; {
     description = "Extremely efficient duplicate file checker";

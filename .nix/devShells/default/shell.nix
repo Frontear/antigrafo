@@ -1,12 +1,9 @@
 {
   mkShell,
-
-  antigrafo,
+  inputsFrom,
 }:
 mkShell {
-  inputsFrom = [
-    antigrafo
-  ];
+  inherit inputsFrom;
 
   packages = [
   ];
