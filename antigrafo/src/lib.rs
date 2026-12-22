@@ -1,4 +1,4 @@
-pub mod args;
+pub mod cli;
 pub mod engine;
 pub mod fs;
 pub mod logger;

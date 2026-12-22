@@ -11,7 +11,7 @@ pub struct Args {
   pub paths: Vec<PathBuf>,
 }
 
-pub fn parse() -> Args {
+pub fn parse_args() -> Args {
   log::trace!("Parsing args");
 
   return Args::parse();
