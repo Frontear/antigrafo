@@ -9,9 +9,6 @@ A blazing fast duplicate file checker, written in Rust 🦀.
 ## Usage
 
 ```console
-# Does nothing
-$ antigrafo
-
 # Scans `~/Pictures` to find duplicate files
 $ antigrafo ~/Pictures
 

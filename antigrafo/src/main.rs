@@ -6,13 +6,6 @@ fn main() -> Result<()> {
   logger::init()?;
 
   let args = cli::parse_args();
-
-  if args.paths.is_empty() {
-    log::info!("No paths specified");
-
-    return Ok(());
-  }
-
   let files = fs::collect(args.paths);
   let exact_dupes = engine::find_exact(files);
 

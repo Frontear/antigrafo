@@ -7,7 +7,7 @@ use clap::Parser;
 #[command(version)]
 pub struct Args {
   /// Search these paths for duplicate files
-  #[arg(name = "PATH")]
+  #[arg(name = "PATH", required = true)]
   pub paths: Vec<PathBuf>,
 }
 
@@ -33,11 +33,9 @@ mod tests {
   }
 
   #[test]
-  fn test_empty_args_is_ok() {
-    let args = Args::try_parse_from([ARG0])
-      .unwrap();
-
-    assert_eq!(args.paths.len(), 0);
+  fn test_empty_args_is_not_ok() {
+    let _ = Args::try_parse_from([ARG0])
+      .unwrap_err();
   }
 
   proptest! {
