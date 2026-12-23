@@ -21,14 +21,14 @@ fn traverse(path: impl AsRef<Path>) -> impl Iterator<Item = DirEntry> {
     .inspect(|entry| log::debug!("Found file at '{}'", entry.path().display()));
 }
 
-pub fn collect(paths: Vec<PathBuf>) -> Vec<DirEntry> {
+pub fn collect(paths: &[PathBuf]) -> Vec<DirEntry> {
   log::trace!("Collecting the following paths:");
-  for path in paths.iter() {
+  for path in paths {
     log::trace!("  - {}", path.display());
   }
 
   return paths
-    .into_iter()
+    .iter()
     .flat_map(traverse)
     .filter_map(|entry|
       file_id::get_file_id(entry.path())

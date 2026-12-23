@@ -8,7 +8,13 @@ use clap::Parser;
 pub struct Args {
   /// Search these paths for duplicate files
   #[arg(name = "PATH", required = true)]
-  pub paths: Vec<PathBuf>,
+  paths: Vec<PathBuf>,
+}
+
+impl Args {
+  pub fn paths(&self) -> &[PathBuf] {
+    return &self.paths;
+  }
 }
 
 pub fn parse_args() -> Args {

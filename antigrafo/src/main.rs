@@ -6,7 +6,7 @@ fn main() -> Result<()> {
   logger::init()?;
 
   let args = cli::parse_args();
-  let files = fs::collect(args.paths);
+  let files = fs::collect(args.paths());
   let exact_dupes = engine::find_exact(files);
 
   for files in exact_dupes {
