@@ -7,7 +7,7 @@ fn main() -> Result<()> {
 
   let args = cli::parse_args();
   let files = fs::collect(args.paths());
-  let exact_dupes = engine::find_exact(files);
+  let exact_dupes = engine::exact::find(files);
 
   for duplicates in exact_dupes {
     log::info!("The following files were identified as exact duplicates:");
