@@ -25,7 +25,7 @@ proptest! {
     let args = Args::try_parse_from([ARG0.to_string()].into_iter().chain(argv.clone()))
       .unwrap();
 
-    prop_assert_eq!(args.paths, argv);
+    prop_assert_eq!(args.paths(), argv);
   }
 
   #[test]
@@ -36,6 +36,6 @@ proptest! {
     let args = Args::try_parse_from([ARG0.to_string()].into_iter().chain(vec![arg.clone(); argc]))
       .unwrap();
 
-    prop_assert_eq!(args.paths, vec![arg; argc]);
+    prop_assert_eq!(args.paths(), vec![arg; argc]);
   }
 }
