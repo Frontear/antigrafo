@@ -20,6 +20,12 @@ fn hash_file_block(path: &Path, size: u64) -> Result<Hash> {
   return Ok(hash.finalize());
 }
 
+// Collect files by matching them by size as candidates for being duplicates.
+//
+// This is a pre-optimization step to reduce the potential candidates by first
+// grouping files that have identical sizes. If they are identical, they are
+// potentially duplicates, otherwise it's not a candidate. This is an extremely
+// cheap check and massively reduces the amount of candidates.
 fn collect_by_size(files: Vec<DirEntry>) -> Vec<(u64, DuplicateGroup)> {
   log::trace!("Finding all files with identical sizes");
 
@@ -51,6 +57,12 @@ fn collect_by_size(files: Vec<DirEntry>) -> Vec<(u64, DuplicateGroup)> {
     .collect();
 }
 
+// Collect files whose `n` bytes hash identically, aka are byte identical.
+//
+// Technically it reads _up to_ `n` bytes, and hashes them. If they are
+// identical, that means that they are duplicate candidates. Files are still
+// returned as a tuple of size + paths, but the paths that did not match
+// the `n` bytes are removed.
 fn collect_by_hash_n(files: Vec<(u64, DuplicateGroup)>, n: u64) -> Vec<(u64, DuplicateGroup)> {
   log::trace!("Finding all files with identical bytes up to {n}");
 
@@ -83,6 +95,14 @@ fn collect_by_hash_n(files: Vec<(u64, DuplicateGroup)>, n: u64) -> Vec<(u64, Dup
     .collect();
 }
 
+/// A three-step process to finding duplicate files.
+///
+/// 1. Find files that have identical sizes
+/// 2. Reduce the matches by comparing the first 4096 bytes, which is cheap
+/// 3. Further reduce the matches by comparing the full contents
+///
+/// Each step is intended to reduce the number of files, which massively reduces
+/// the amount of work needed to be done to find duplicates.
 pub fn find(files: Vec<DirEntry>) -> Vec<DuplicateGroup> {
   log::trace!("Finding all files that are exact matches");
 
