@@ -1,8 +1,7 @@
-use std::{collections::HashMap, fs::File, io::Read, path::Path};
+use std::{collections::HashMap, fs::File, io::Read, path::{Path, PathBuf}};
 
 use anyhow::{Context, Error, Result};
 use blake3::{Hash, Hasher};
-use walkdir::DirEntry;
 
 use super::DuplicateGroup;
 
@@ -26,13 +25,13 @@ fn hash_file_block(path: &Path, size: u64) -> Result<Hash> {
 // grouping files that have identical sizes. If they are identical, they are
 // potentially duplicates, otherwise it's not a candidate. This is an extremely
 // cheap check and massively reduces the amount of candidates.
-fn collect_by_size(files: Vec<DirEntry>) -> Vec<(u64, DuplicateGroup)> {
+fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, DuplicateGroup)> {
   log::trace!("Finding all files with identical sizes");
 
   let mut map = files.into_iter()
-    .filter_map(|entry|
-      entry.metadata()
-        .map(|meta| (meta.len(), entry.into_path()))
+    .filter_map(|path: PathBuf|
+      path.metadata()
+        .map(|meta| (meta.len(), path))
         .map_err(Error::new)
         .inspect_err(|err| log::error!("{:#}", err))
         .ok()
@@ -103,7 +102,7 @@ fn collect_by_hash_n(files: Vec<(u64, DuplicateGroup)>, n: u64) -> Vec<(u64, Dup
 ///
 /// Each step is intended to reduce the number of files, which massively reduces
 /// the amount of work needed to be done to find duplicates.
-pub fn find(files: Vec<DirEntry>) -> Vec<DuplicateGroup> {
+pub fn find(files: Vec<PathBuf>) -> Vec<DuplicateGroup> {
   log::trace!("Finding all files that are exact matches");
 
   let by_size = collect_by_size(files);

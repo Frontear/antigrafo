@@ -49,7 +49,7 @@ fn test_traverse_empty_file() {
     .collect();
 
   assert_eq!(files.len(), 1);
-  assert_eq!(files[0].path(), file.path());
+  assert_eq!(files[0], file.path());
 }
 
 // TODO: use proptest to generate random depth?
@@ -65,7 +65,6 @@ fn test_traverse_directory_depth() {
   "});
 
   let mut files: Vec<_> = traverse(dir.path())
-    .map(|entry| entry.into_path())
     .collect();
 
   files.sort();
@@ -82,7 +81,6 @@ fn test_traverse_follows_symlink() {
   symlink_file(&src, &dst).unwrap();
 
   let files: Vec<_> = traverse(dir.path())
-    .map(|entry| entry.into_path())
     .collect();
 
   // If `WalkDir::follow_links` is not set, symlinks get filtered out.
@@ -102,7 +100,6 @@ fn test_traverse_broken_symlink_is_skipped() {
   let src = NamedTempFile::new_in(&dir).unwrap();
 
   let files: Vec<_> = traverse(dir.path())
-    .map(|entry| entry.into_path())
     .collect();
 
   assert_eq!(files.len(), 1);
@@ -119,7 +116,6 @@ fn test_traverse_directory_symlink() {
   symlink_dir(&src, &dst).unwrap();
 
   let files: Vec<_> = traverse(dir.path())
-    .map(|entry| entry.into_path())
     .collect();
 
   assert_eq!(files.len(), 2);
@@ -150,7 +146,7 @@ fn test_collect_empty_file() {
   let files: Vec<_> = collect(&[file.path().to_path_buf()]);
 
   assert_eq!(files.len(), 1);
-  assert_eq!(files[0].path(), file.path());
+  assert_eq!(files[0], file.path());
 }
 
 #[test]
@@ -166,7 +162,6 @@ fn test_collect_finds_all_files() {
 
   let mut files: Vec<_> = collect(&[dir.path().to_path_buf()])
     .into_iter()
-    .map(|entry| entry.into_path())
     .collect();
 
   files.sort();
@@ -187,7 +182,6 @@ fn test_collect_multiple_paths_are_all_searched() {
   let mut tree = [tree1, tree2].concat();
   let mut files: Vec<_> = collect(&[dir1.path().to_path_buf(), dir2.path().to_path_buf()])
     .into_iter()
-    .map(|entry| entry.into_path())
     .collect();
 
   tree.sort();
@@ -202,7 +196,6 @@ fn test_collect_duplicate_paths_are_deduplicated() {
     a.txt
   "});
   let files: Vec<_> = collect(&vec![dir.path().to_path_buf(); 5]).into_iter()
-    .map(|entry| entry.into_path())
     .collect();
 
   assert_eq!(files, tree);
@@ -217,7 +210,6 @@ fn test_collect_hard_link_is_deduplicated() {
   fs::hard_link(&tree[0], &dir.path().join("b.txt")).unwrap();
 
   let files: Vec<_> = collect(&[dir.path().to_path_buf()]).into_iter()
-    .map(|entry| entry.into_path())
     .collect();
 
   // Currently, `collect` does not enforce any particular order on which file
@@ -239,7 +231,6 @@ fn test_collect_symlink_is_deduplicated() {
   symlink_file(&tree[0], &dir.path().join("b.txt")).unwrap();
 
   let files: Vec<_> = collect(&[dir.path().to_path_buf()]).into_iter()
-    .map(|entry| entry.into_path())
     .collect();
 
   // see the note on `test_collect_hard_link_is_deduplicated`
