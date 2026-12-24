@@ -1,7 +1,7 @@
 use std::collections::{HashMap, hash_map::Entry};
 use std::path::{Path, PathBuf};
 
-use anyhow::Error;
+use anyhow::{Context, Error};
 use file_id::FileId;
 use walkdir::WalkDir;
 
@@ -33,8 +33,9 @@ pub fn collect(paths: &[PathBuf]) -> Vec<PathBuf> {
     .flat_map(traverse)
     .filter_map(|path|
       file_id::get_file_id(&path)
-        .map(|id| (id, path))
+        .with_context(|| format!("Failed to read the file id of '{}'", path.display()))
         .inspect_err(|err| log::error!("{:#}", err))
+        .map(|id| (id, path))
         .ok()
     )
     .fold(HashMap::<FileId, PathBuf>::new(), |mut map, (id, path)| {

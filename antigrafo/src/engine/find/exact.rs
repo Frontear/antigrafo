@@ -1,6 +1,6 @@
 use std::{collections::HashMap, fs::File, io::Read, path::{Path, PathBuf}};
 
-use anyhow::{Context, Error, Result};
+use anyhow::{Context, Result};
 use blake3::{Hash, Hasher};
 
 use super::DuplicateGroup;
@@ -29,11 +29,11 @@ fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, DuplicateGroup)> {
   log::trace!("Finding all files with identical sizes");
 
   let mut map = files.into_iter()
-    .filter_map(|path: PathBuf|
+    .filter_map(|path|
       path.metadata()
-        .map(|meta| (meta.len(), path))
-        .map_err(Error::new)
+        .with_context(|| format!("Failed to read metadata of '{}'", path.display()))
         .inspect_err(|err| log::error!("{:#}", err))
+        .map(|meta| (meta.len(), path))
         .ok()
     )
     .fold(HashMap::new(), |mut acc, (size, path)| {
