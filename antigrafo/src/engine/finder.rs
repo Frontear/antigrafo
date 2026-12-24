@@ -7,6 +7,8 @@ use anyhow::{Context, Error, Result};
 use blake3::{Hash, Hasher};
 use walkdir::DirEntry;
 
+use super::find::DuplicateGroup;
+
 fn hash_file_block(path: &Path, size: u64) -> Result<Hash> {
   log::trace!("Hashing up to '{}' bytes of '{}'", size, path.display());
 
@@ -126,7 +128,7 @@ fn find_by_size_and_hash(files: HashMap<(u64, Hash), Vec<PathBuf>>) -> HashMap<(
   return map;
 }
 
-pub fn find_exact(files: Vec<DirEntry>) -> Vec<Vec<PathBuf>> {
+pub fn find_exact(files: Vec<DirEntry>) -> Vec<DuplicateGroup> {
   log::trace!("Finding all exact file matches");
 
   let size_map = find_by_size(files);
