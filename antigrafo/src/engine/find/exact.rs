@@ -102,6 +102,8 @@ fn collect_by_hash_n(files: Vec<(u64, DuplicateGroup)>, n: u64) -> Vec<(u64, Dup
 ///
 /// Each step is intended to reduce the number of files, which massively reduces
 /// the amount of work needed to be done to find duplicates.
+///
+/// Everything is sorted to ensure a consistent order.
 pub fn find(files: Vec<PathBuf>) -> Vec<DuplicateGroup> {
   log::trace!("Finding all files that are exact matches");
 
@@ -109,7 +111,16 @@ pub fn find(files: Vec<PathBuf>) -> Vec<DuplicateGroup> {
   let by_partial_hash = collect_by_hash_n(by_size, 4_096);
   let by_full_hash = collect_by_hash_n(by_partial_hash, u64::MAX);
 
-  return by_full_hash.into_iter()
+  let mut files: Vec<_> = by_full_hash.into_iter()
     .map(|(_, paths)| paths)
+    .map(|mut paths| {
+      paths.sort();
+
+      return paths;
+    })
     .collect();
+
+  files.sort();
+
+  return files;
 }
