@@ -29,7 +29,7 @@ pub fn collect(paths: &[PathBuf], include: &Option<Regex>, exclude: &Option<Rege
     log::trace!("  - {}", path.display());
   }
 
-  return paths
+  let mut paths: Vec<_> = paths
     .iter()
     .flat_map(traverse)
     .filter(|path|
@@ -67,6 +67,10 @@ pub fn collect(paths: &[PathBuf], include: &Option<Regex>, exclude: &Option<Rege
     })
     .into_values()
     .collect();
+
+  paths.sort();
+
+  return paths;
 }
 
 #[cfg(test)]
