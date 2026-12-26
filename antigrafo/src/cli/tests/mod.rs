@@ -12,7 +12,7 @@ fn test_clap_args_valid() {
 }
 
 #[test]
-fn test_empty_args_is_not_ok() {
+fn test_zero_paths_is_not_ok() {
   let _ = Args::try_parse_from([ARG0])
     .unwrap_err();
 }
@@ -26,6 +26,8 @@ proptest! {
       .unwrap();
 
     prop_assert_eq!(args.paths(), argv);
+    assert!(args.include().is_none());
+    assert!(args.exclude().is_none());
   }
 
   #[test]
@@ -37,5 +39,47 @@ proptest! {
       .unwrap();
 
     prop_assert_eq!(args.paths(), vec![arg; argc]);
+    assert!(args.include().is_none());
+    assert!(args.exclude().is_none());
   }
+}
+
+#[test]
+fn test_short_include_regex() {
+  let args = Args::try_parse_from([ARG0, "/", "-i", ".*"])
+    .unwrap();
+
+  assert_eq!(args.paths(), vec!["/".to_string()]);
+  assert!(args.include().is_some());
+  assert!(args.exclude().is_none());
+}
+
+#[test]
+fn test_long_include_regex() {
+  let args = Args::try_parse_from([ARG0, "/", "--include", ".*"])
+    .unwrap();
+
+  assert_eq!(args.paths(), vec!["/".to_string()]);
+  assert!(args.include().is_some());
+  assert!(args.exclude().is_none());
+}
+
+#[test]
+fn test_short_exclude_regex() {
+  let args = Args::try_parse_from([ARG0, "/", "-e", ".*"])
+    .unwrap();
+
+  assert_eq!(args.paths(), vec!["/".to_string()]);
+  assert!(args.include().is_none());
+  assert!(args.exclude().is_some());
+}
+
+#[test]
+fn test_long_exclude_regex() {
+  let args = Args::try_parse_from([ARG0, "/", "--exclude", ".*"])
+    .unwrap();
+
+  assert_eq!(args.paths(), vec!["/".to_string()]);
+  assert!(args.include().is_none());
+  assert!(args.exclude().is_some());
 }
