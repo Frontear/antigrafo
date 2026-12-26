@@ -26,7 +26,7 @@ in rustPlatform.buildRustPackage {
 
     license = licenses.agpl3Plus;
     maintainers = with maintainers; [ frontear ];
-    platforms = platforms.linux;
+    platforms = platforms.linux ++ platforms.windows;
 
     mainProgram = "antigrafo";
   };
