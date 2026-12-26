@@ -1,3 +1,13 @@
+use std::path::PathBuf;
+
 pub mod exact;
 
-pub type DuplicateGroup = Vec<std::path::PathBuf>;
+pub struct DuplicateGroup {
+  paths: Vec<PathBuf>,
+}
+
+impl DuplicateGroup {
+  pub fn paths(&self) -> &[PathBuf] {
+    return &self.paths;
+  }
+}

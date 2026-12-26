@@ -225,7 +225,7 @@ fn test_find_identical_before_4_096() {
   fpaths.sort();
 
   assert_eq!(paths.len(), 1);
-  assert_eq!(paths[0], fpaths);
+  assert_eq!(paths[0].paths(), fpaths);
 }
 
 #[test]
@@ -250,7 +250,7 @@ fn test_find_identical_after_4_096() {
   fpaths.sort();
 
   assert_eq!(paths.len(), 1);
-  assert_eq!(paths[0], fpaths);
+  assert_eq!(paths[0].paths(), fpaths);
 }
 
 #[test]
@@ -289,7 +289,9 @@ fn test_find_same_sizes_different_contents_are_separated() {
   let fpaths: Vec<_> = files.iter()
     .map(|file| file.path().to_path_buf())
     .collect();
-  let paths = find(fpaths);
+  let paths: Vec<_> = find(fpaths).into_iter()
+    .map(|group| group.paths)
+    .collect();
   let mut found_paths = vec![paths_a, paths_b];
 
   found_paths.sort();

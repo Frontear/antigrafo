@@ -14,7 +14,7 @@ fn main() -> Result<()> {
   for (i, duplicates) in exact_dupes.iter().enumerate() {
     println!("  Group {}:", i + 1);
 
-    for file in duplicates {
+    for file in duplicates.paths() {
       println!("    - {}", file.display());
     }
 

@@ -25,7 +25,7 @@ fn hash_file_block(path: &Path, size: u64) -> Result<Hash> {
 // grouping files that have identical sizes. If they are identical, they are
 // potentially duplicates, otherwise it's not a candidate. This is an extremely
 // cheap check and massively reduces the amount of candidates.
-fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, DuplicateGroup)> {
+fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, Vec<PathBuf>)> {
   log::trace!("Finding all files with identical sizes");
 
   let mut map = files.into_iter()
@@ -62,7 +62,7 @@ fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, DuplicateGroup)> {
 // identical, that means that they are duplicate candidates. Files are still
 // returned as a tuple of size + paths, but the paths that did not match
 // the `n` bytes are removed.
-fn collect_by_hash_n(files: Vec<(u64, DuplicateGroup)>, n: u64) -> Vec<(u64, DuplicateGroup)> {
+fn collect_by_hash_n(files: Vec<(u64, Vec<PathBuf>)>, n: u64) -> Vec<(u64, Vec<PathBuf>)> {
   log::trace!("Finding all files with identical bytes up to {n}");
 
   let mut map = files
@@ -122,7 +122,9 @@ pub fn find(files: Vec<PathBuf>) -> Vec<DuplicateGroup> {
 
   files.sort();
 
-  return files;
+  return files.into_iter()
+    .map(|paths| DuplicateGroup { paths })
+    .collect();
 }
 
 #[cfg(test)]
