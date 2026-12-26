@@ -21,7 +21,7 @@ fn log_helper(logger: &Logger, record: &Record, writer: &mut impl Write) {
   let entry = entry.trim_end();
 
   if entry.is_empty() {
-    let _ = writeln!(writer, "");
+    let _ = writeln!(writer);
 
     return;
   }
@@ -29,7 +29,7 @@ fn log_helper(logger: &Logger, record: &Record, writer: &mut impl Write) {
   for line in entry.lines() {
     // Completely empty lines should not have a prefix, it looks weird.
     if line.is_empty() {
-      let _ = writeln!(writer, "");
+      let _ = writeln!(writer);
 
       continue;
     }
