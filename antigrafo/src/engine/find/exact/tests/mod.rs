@@ -145,7 +145,7 @@ fn test_hash_collect_invalid_path() {
     .collect();
   // This essentially tests if a file was found, but somehow disappeared
   // before it got to this function.
-  let mut paths = collect_by_hash_n(vec![(1, vec![PathBuf::from("/foo-bar-baz")].into_iter().chain(fpaths.clone()).collect())], 4_096);
+  let mut paths = collect_by_hash(vec![(1, vec![PathBuf::from("/foo-bar-baz")].into_iter().chain(fpaths.clone()).collect())], true);
 
   fpaths.sort();
   paths[0].1.sort();
@@ -158,7 +158,7 @@ fn test_hash_collect_invalid_path() {
 #[test]
 fn test_hash_collect_empty_path() {
   let file = NamedTempFile::new().unwrap();
-  let paths = collect_by_hash_n(vec![(0, vec![file.path().to_path_buf()])], 4_096);
+  let paths = collect_by_hash(vec![(0, vec![file.path().to_path_buf()])], true);
 
   assert_eq!(paths.len(), 0);
 }

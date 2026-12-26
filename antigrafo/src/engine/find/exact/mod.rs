@@ -62,7 +62,9 @@ fn collect_by_size(files: Vec<PathBuf>) -> Vec<(u64, Vec<PathBuf>)> {
 // identical, that means that they are duplicate candidates. Files are still
 // returned as a tuple of size + paths, but the paths that did not match
 // the `n` bytes are removed.
-fn collect_by_hash_n(files: Vec<(u64, Vec<PathBuf>)>, n: u64) -> Vec<(u64, Vec<PathBuf>)> {
+fn collect_by_hash(files: Vec<(u64, Vec<PathBuf>)>, partial: bool) -> Vec<(u64, Vec<PathBuf>)> {
+  let n = if partial { 4_096 } else { u64::MAX };
+
   log::trace!("Finding all files with identical bytes up to {n}");
 
   let mut map = files
@@ -108,8 +110,8 @@ pub fn find(files: Vec<PathBuf>) -> Vec<DuplicateGroup> {
   log::trace!("Finding all files that are exact matches");
 
   let by_size = collect_by_size(files);
-  let by_partial_hash = collect_by_hash_n(by_size, 4_096);
-  let by_full_hash = collect_by_hash_n(by_partial_hash, u64::MAX);
+  let by_partial_hash = collect_by_hash(by_size, true);
+  let by_full_hash = collect_by_hash(by_partial_hash, false);
 
   let mut files: Vec<_> = by_full_hash.into_iter()
     .map(|(_, paths)| paths)
