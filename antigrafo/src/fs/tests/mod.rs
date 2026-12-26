@@ -48,8 +48,7 @@ fn test_traverse_empty_file() {
   let files: Vec<_> = traverse(&file)
     .collect();
 
-  assert_eq!(files.len(), 1);
-  assert_eq!(files[0], file.path());
+  assert_eq!(files, [file.path()]);
 }
 
 // TODO: use proptest to generate random depth?
@@ -102,8 +101,7 @@ fn test_traverse_broken_symlink_is_skipped() {
   let files: Vec<_> = traverse(dir.path())
     .collect();
 
-  assert_eq!(files.len(), 1);
-  assert_eq!(files[0], src.path());
+  assert_eq!(files, [src.path()]);
 }
 
 #[test]
@@ -145,8 +143,7 @@ fn test_collect_empty_file() {
   let file = NamedTempFile::new().unwrap();
   let files = collect(&[file.path().to_path_buf()], &None, &None);
 
-  assert_eq!(files.len(), 1);
-  assert_eq!(files[0], file.path());
+  assert_eq!(files, [file.path()]);
 }
 
 #[test]
@@ -160,9 +157,7 @@ fn test_collect_finds_all_files() {
     p/q/r/s/t/u.txt
   "});
 
-  let mut files = collect(&[dir.path().to_path_buf()], &None, &None);
-
-  files.sort();
+  let files = collect(&[dir.path().to_path_buf()], &None, &None);
 
   assert_eq!(files, tree);
 }
@@ -178,10 +173,9 @@ fn test_collect_multiple_paths_are_all_searched() {
     d.txt
   "});
   let mut tree = [tree1, tree2].concat();
-  let mut files = collect(&[dir1.path().to_path_buf(), dir2.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir1.path().to_path_buf(), dir2.path().to_path_buf()], &None, &None);
 
   tree.sort();
-  files.sort();
 
   assert_eq!(files, tree);
 }
@@ -192,6 +186,7 @@ fn test_collect_duplicate_paths_are_deduplicated() {
     a.txt
   "});
   let files = collect(&vec![dir.path().to_path_buf(); 5], &None, &None);
+
   assert_eq!(files, tree);
 }
 
