@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Error};
 use file_id::FileId;
+use regex::Regex;
 use walkdir::WalkDir;
 
 fn traverse(path: impl AsRef<Path>) -> impl Iterator<Item = PathBuf> {
@@ -22,7 +23,7 @@ fn traverse(path: impl AsRef<Path>) -> impl Iterator<Item = PathBuf> {
     .inspect(|path| log::debug!("Found file at '{}'", path.display()));
 }
 
-pub fn collect(paths: &[PathBuf]) -> Vec<PathBuf> {
+pub fn collect(paths: &[PathBuf], include: &Option<Regex>, exclude: &Option<Regex>) -> Vec<PathBuf> {
   log::trace!("Collecting the following paths:");
   for path in paths {
     log::trace!("  - {}", path.display());
@@ -31,6 +32,20 @@ pub fn collect(paths: &[PathBuf]) -> Vec<PathBuf> {
   return paths
     .iter()
     .flat_map(traverse)
+    .filter(|path|
+      // If regex is not set, don't filter anything out
+      include.as_ref().is_none_or(|regex|
+        // Failing to convert to UTF-8 means we can't match against Regex
+        path.to_str().is_none_or(|path| regex.is_match(path))
+      )
+    )
+    .filter(|path|
+      // If regex is not set, don't filter anything out
+      exclude.as_ref().is_none_or(|regex|
+        // Failing to convert to UTF-8 means we can't match against Regex
+        path.to_str().is_none_or(|path| !regex.is_match(path))
+      )
+    )
     .filter_map(|path|
       file_id::get_file_id(&path)
         .with_context(|| format!("Failed to read the file id of '{}'", path.display()))
