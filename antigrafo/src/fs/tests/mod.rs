@@ -223,3 +223,51 @@ fn test_collect_symlink_is_deduplicated() {
   // see the note on `test_collect_hard_link_is_deduplicated`
   assert_eq!(files.len(), 1);
 }
+
+#[test]
+fn test_include_regex() {
+  let (dir, _) = make_temp_tree(indoc! {"
+    a.txt
+    b.docx
+    c.png
+    d.jpg
+  "});
+  // Include all `*.txt`
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &Some(Regex::new(r".*\.txt").unwrap()), &None).into_iter()
+    .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
+    .collect();
+
+  assert_eq!(files, ["a.txt"]);
+}
+
+#[test]
+fn test_exclude_regex() {
+  let (dir, _) = make_temp_tree(indoc! {"
+    a.txt
+    b.docx
+    c.png
+    d.jpg
+  "});
+  // Exclude all `*.txt`
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &None, &Some(Regex::new(r".*\.txt").unwrap())).into_iter()
+    .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
+    .collect();
+
+  assert_eq!(files, ["b.docx", "c.png", "d.jpg"]);
+}
+
+#[test]
+fn test_include_exclude_regex() {
+  let (dir, _) = make_temp_tree(indoc! {"
+    a.txt
+    b.docx
+    c.png
+    d.jpg
+  "});
+  // Include `*.png` or `*.jpg`, but exclude any file whose name starts with `d`.
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &Some(Regex::new(r".*\.(png|jpg)").unwrap()), &Some(Regex::new(r"d.*").unwrap())).into_iter()
+    .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
+    .collect();
+
+  assert_eq!(files, ["c.png"]);
+}
