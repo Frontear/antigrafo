@@ -9,14 +9,16 @@ fn main() -> Result<()> {
   let files = fs::collect(args.paths());
   let exact_dupes = engine::exact::find(files);
 
-  for duplicates in exact_dupes {
-    log::info!("The following files were identified as exact duplicates:");
+  println!("The following files were identified as exact duplicates:");
 
-    for file in &duplicates {
-      log::info!("  - {}", file.display());
+  for (i, duplicates) in exact_dupes.iter().enumerate() {
+    println!("  Group {}:", i + 1);
+
+    for file in duplicates {
+      println!("    - {}", file.display());
     }
 
-    log::info!("");
+    println!();
   }
 
   return Ok(());
