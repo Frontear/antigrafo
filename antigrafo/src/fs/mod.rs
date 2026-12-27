@@ -23,7 +23,7 @@ fn traverse(path: impl AsRef<Path>) -> impl Iterator<Item = PathBuf> {
     .inspect(|path| log::debug!("Found file at '{}'", path.display()));
 }
 
-pub fn collect(paths: &[PathBuf], include: &Option<Regex>, exclude: &Option<Regex>) -> Vec<PathBuf> {
+pub fn collect(paths: &[PathBuf], include: Option<&Regex>, exclude: Option<&Regex>) -> Vec<PathBuf> {
   log::trace!("Collecting the following paths:");
   for path in paths {
     log::trace!("  - {}", path.display());
@@ -34,14 +34,14 @@ pub fn collect(paths: &[PathBuf], include: &Option<Regex>, exclude: &Option<Rege
     .flat_map(traverse)
     .filter(|path|
       // If regex is not set, don't filter anything out
-      include.as_ref().is_none_or(|regex|
+      include.is_none_or(|regex|
         // Failing to convert to UTF-8 means we can't match against Regex
         path.to_str().is_none_or(|path| regex.is_match(path))
       )
     )
     .filter(|path|
       // If regex is not set, don't filter anything out
-      exclude.as_ref().is_none_or(|regex|
+      exclude.is_none_or(|regex|
         // Failing to convert to UTF-8 means we can't match against Regex
         path.to_str().is_none_or(|path| !regex.is_match(path))
       )

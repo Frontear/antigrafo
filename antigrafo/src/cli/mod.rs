@@ -25,12 +25,12 @@ impl Args {
     return &self.paths;
   }
 
-  pub fn include(&self) -> &Option<Regex> {
-    return &self.include;
+  pub fn include(&self) -> Option<&Regex> {
+    return self.include.as_ref();
   }
 
-  pub fn exclude(&self) -> &Option<Regex> {
-    return &self.exclude;
+  pub fn exclude(&self) -> Option<&Regex> {
+    return self.exclude.as_ref();
   }
 }
 

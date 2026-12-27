@@ -125,7 +125,7 @@ fn test_traverse_directory_symlink() {
 
 #[test]
 fn test_collect_nonexistent_path() {
-  let files = collect(&[PathBuf::from("/foo-bar-baz")], &None, &None);
+  let files = collect(&[PathBuf::from("/foo-bar-baz")], None, None);
 
   assert_eq!(files.len(), 0);
 }
@@ -133,7 +133,7 @@ fn test_collect_nonexistent_path() {
 #[test]
 fn test_collect_empty_directory() {
   let dir = tempdir().unwrap();
-  let files = collect(&[dir.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir.path().to_path_buf()], None, None);
 
   assert_eq!(files.len(), 0);
 }
@@ -141,7 +141,7 @@ fn test_collect_empty_directory() {
 #[test]
 fn test_collect_empty_file() {
   let file = NamedTempFile::new().unwrap();
-  let files = collect(&[file.path().to_path_buf()], &None, &None);
+  let files = collect(&[file.path().to_path_buf()], None, None);
 
   assert_eq!(files, [file.path()]);
 }
@@ -157,7 +157,7 @@ fn test_collect_finds_all_files() {
     p/q/r/s/t/u.txt
   "});
 
-  let files = collect(&[dir.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir.path().to_path_buf()], None, None);
 
   assert_eq!(files, tree);
 }
@@ -173,7 +173,7 @@ fn test_collect_multiple_paths_are_all_searched() {
     d.txt
   "});
   let mut tree = [tree1, tree2].concat();
-  let files = collect(&[dir1.path().to_path_buf(), dir2.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir1.path().to_path_buf(), dir2.path().to_path_buf()], None, None);
 
   tree.sort();
 
@@ -185,7 +185,7 @@ fn test_collect_duplicate_paths_are_deduplicated() {
   let (dir, tree) = make_temp_tree(indoc! {"
     a.txt
   "});
-  let files = collect(&vec![dir.path().to_path_buf(); 5], &None, &None);
+  let files = collect(&vec![dir.path().to_path_buf(); 5], None, None);
 
   assert_eq!(files, tree);
 }
@@ -198,7 +198,7 @@ fn test_collect_hard_link_is_deduplicated() {
 
   fs::hard_link(&tree[0], dir.path().join("b.txt")).unwrap();
 
-  let files = collect(&[dir.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir.path().to_path_buf()], None, None);
 
   // Currently, `collect` does not enforce any particular order on which file
   // will be detected. In practice, it seems `b.txt` gets picked up, but there
@@ -218,7 +218,7 @@ fn test_collect_symlink_is_deduplicated() {
 
   symlink_file(&tree[0], dir.path().join("b.txt")).unwrap();
 
-  let files = collect(&[dir.path().to_path_buf()], &None, &None);
+  let files = collect(&[dir.path().to_path_buf()], None, None);
 
   // see the note on `test_collect_hard_link_is_deduplicated`
   assert_eq!(files.len(), 1);
@@ -233,7 +233,7 @@ fn test_include_regex() {
     d.jpg
   "});
   // Include all `*.txt`
-  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &Some(Regex::new(r".*\.txt").unwrap()), &None).into_iter()
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], Some(&Regex::new(r".*\.txt").unwrap()), None).into_iter()
     .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
     .collect();
 
@@ -249,7 +249,7 @@ fn test_exclude_regex() {
     d.jpg
   "});
   // Exclude all `*.txt`
-  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &None, &Some(Regex::new(r".*\.txt").unwrap())).into_iter()
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], None, Some(&Regex::new(r".*\.txt").unwrap())).into_iter()
     .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
     .collect();
 
@@ -265,7 +265,7 @@ fn test_include_exclude_regex() {
     d.jpg
   "});
   // Include `*.png` or `*.jpg`, but exclude any file whose name starts with `d`.
-  let files: Vec<_> = collect(&[dir.path().to_path_buf()], &Some(Regex::new(r".*\.(png|jpg)").unwrap()), &Some(Regex::new(r"d.*").unwrap())).into_iter()
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], Some(&Regex::new(r".*\.(png|jpg)").unwrap()), Some(&Regex::new(r"d.*").unwrap())).into_iter()
     .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
     .collect();
 
