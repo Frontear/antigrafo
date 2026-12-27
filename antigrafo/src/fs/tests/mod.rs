@@ -265,7 +265,7 @@ fn test_include_exclude_regex() {
     d.jpg
   "});
   // Include `*.png` or `*.jpg`, but exclude any file whose name starts with `d`.
-  let files: Vec<_> = collect(&[dir.path().to_path_buf()], Some(&Regex::new(r".*\.(png|jpg)").unwrap()), Some(&Regex::new(r"d.*").unwrap())).into_iter()
+  let files: Vec<_> = collect(&[dir.path().to_path_buf()], Some(&Regex::new(r".*\.(png|jpg)").unwrap()), Some(&Regex::new(r".*/d.*").unwrap())).into_iter()
     .map(|path| path.file_name().unwrap().to_str().unwrap().to_string())
     .collect();
 
