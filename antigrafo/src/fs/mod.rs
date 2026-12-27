@@ -35,15 +35,13 @@ pub fn collect(paths: &[PathBuf], include: Option<&Regex>, exclude: Option<&Rege
     .filter(|path|
       // If regex is not set, don't filter anything out
       include.is_none_or(|regex|
-        // Failing to convert to UTF-8 means we can't match against Regex
-        path.to_str().is_none_or(|path| regex.is_match(path))
+        regex.is_match(&path.to_string_lossy())
       )
     )
     .filter(|path|
       // If regex is not set, don't filter anything out
       exclude.is_none_or(|regex|
-        // Failing to convert to UTF-8 means we can't match against Regex
-        path.to_str().is_none_or(|path| !regex.is_match(path))
+        !regex.is_match(&path.to_string_lossy())
       )
     )
     .filter_map(|path|
