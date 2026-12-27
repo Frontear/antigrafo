@@ -9,6 +9,10 @@ fn main() -> Result<()> {
   let files = fs::collect(args.paths(), args.include(), args.exclude());
   let exact_dupes = engine::exact::find(files);
 
+  if exact_dupes.is_empty() {
+    return Ok(());
+  }
+
   println!("The following files were identified as exact duplicates:");
 
   for (i, duplicates) in exact_dupes.iter().enumerate() {
